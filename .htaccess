@@ -1,0 +1,34 @@
+# mektupvar — Apache / cPanel ayarları
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# HTTPS'e yönlendir (SSL kurulduktan sonra açık kalsın)
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteCond %{HTTP_HOST} !^localhost
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Gizli klasörler ve dosyalar dışarıdan açılamaz
+RewriteRule ^(inc|lang|views|storage|admin/views)(/|$) - [F,L]
+RewriteRule ^config(\.sample)?\.php$ - [F,L]
+
+# Admin paneli
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^admin(/.*)?$ admin/index.php [QSA,L]
+
+# Diğer tüm adresler index.php üzerinden
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+<FilesMatch "\.(sqlite|log|md)$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
